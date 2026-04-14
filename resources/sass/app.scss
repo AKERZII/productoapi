@@ -1,0 +1,101 @@
+@import 'bootstrap/scss/bootstrap';
+
+:root {
+    --azul: #1a3c5e;
+    --dorado: #c9a84c;
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #f8f9fa;
+}
+
+.navbar-brand span { color: var(--dorado); }
+
+.navbar {
+    background-color: var(--azul) !important;
+}
+
+.btn-primary {
+    background-color: var(--azul);
+    border-color: var(--azul);
+}
+
+.btn-primary:hover {
+    background-color: #14304e;
+    border-color: #14304e;
+}
+
+.btn-dorado {
+    background-color: var(--dorado);
+    border-color: var(--dorado);
+    color: white;
+}
+
+.btn-dorado:hover {
+    background-color: #b8923e;
+    color: white;
+}
+
+.card { 
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.card:hover { 
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+}
+
+.card-img-top {
+    height: 200px;
+    object-fit: cover;
+}
+
+.hero {
+    background: linear-gradient(135deg, var(--azul) 0%, #2d6a9f 100%);
+    color: white;
+    padding: 80px 0;
+}
+
+.hero h1 span { color: var(--dorado); }
+
+.section-title {
+    color: var(--azul);
+    border-left: 4px solid var(--dorado);
+    padding-left: 12px;
+}
+
+footer {
+    background-color: var(--azul);
+    color: #ccc;
+}
+
+footer a { color: var(--dorado); text-decoration: none; }
+
+.badge-existencia {
+    font-size: 0.8rem;
+}
+
+.precio {
+    color: var(--dorado);
+    font-size: 1.4rem;
+    font-weight: bold;
+}
+
+.cart-icon { position: relative; }
+.cart-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: var(--dorado);
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
