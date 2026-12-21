@@ -23,7 +23,7 @@
                         </div>
                         <div class="svc-body">
                             <h3>{{ $producto['nombre'] }}</h3>
-                            <p>{{ Str::limit($producto['descripcion'], 110) }}</p>
+                            <p>{{ $producto['descripcion'] }}</p>
                             <div class="svc-foot">
                                 <span class="price">${{ number_format($producto['precio'], 0) }} <small>MXN</small></span>
                                 @if($producto['existencia'] > 0)

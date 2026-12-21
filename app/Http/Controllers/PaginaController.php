@@ -33,7 +33,12 @@ class PaginaController extends Controller
             return view('detalle', ['error' => 'Producto no encontrado.']);
         }
 
-        return view('detalle', compact('producto'));
+        $relacionados = Producto::where('id', '!=', $producto->id)
+            ->orderBy('id')
+            ->take(3)
+            ->get();
+
+        return view('detalle', compact('producto', 'relacionados'));
     }
 
     public function contacto()

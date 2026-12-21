@@ -86,6 +86,39 @@
                 </div>
             </div>
         @endif
+
+        @if(isset($producto) && isset($relacionados) && $relacionados->count() > 0)
+            <div class="related-block">
+                <div class="section-head">
+                    <div>
+                        <span class="eyebrow">Sigue explorando</span>
+                        <h2>Otros servicios</h2>
+                    </div>
+                    <a href="/catalogo" class="btn btn-line btn-sm">Ver todo el catálogo</a>
+                </div>
+                <div class="svc-grid">
+                    @foreach($relacionados as $rel)
+                        <a href="/catalogo/{{ $rel['id'] }}" class="svc-card">
+                            <div class="svc-media">
+                                <img src="{{ $rel['imagen1'] }}" alt="{{ $rel['nombre'] }}" loading="lazy">
+                            </div>
+                            <div class="svc-body">
+                                <h3>{{ $rel['nombre'] }}</h3>
+                                <p>{{ $rel['descripcion'] }}</p>
+                                <div class="svc-foot">
+                                    <span class="price">${{ number_format($rel['precio'], 0) }} <small>MXN</small></span>
+                                    @if($rel['existencia'] > 0)
+                                        <span class="avail"><i></i> Disponible</span>
+                                    @else
+                                        <span class="avail is-out"><i></i> Sin disponibilidad</span>
+                                    @endif
+                                </div>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        @endif
     </div>
 </section>
 
