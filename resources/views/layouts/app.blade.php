@@ -3,120 +3,174 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'One Tap Laundry')</title>
+    <title>@yield('title', 'One Tap Laundry — Tintorería y lavandería a domicilio')</title>
+    <meta name="description" content="@yield('description', 'Lavado por kilo, limpieza en seco, planchado y servicio express. Pide en línea y recibe tu ropa limpia en casa.')">
     @vite(['resources/js/app.js'])
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
+@php
+    $carrito = session('carrito', []);
+    $totalItems = array_sum(array_column($carrito, 'cantidad'));
+@endphp
 
-{{-- NAVBAR --}}
-<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
-    <div class="container">
-        <a class="navbar-brand fw-bold fs-4" href="/">
-            🧺 One Tap <span>Laundry</span>
-        </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navMenu">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->is('/') ? 'active' : '' }}" href="/">Inicio</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->is('nosotros') ? 'active' : '' }}" href="/nosotros">Nosotros</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->is('catalogo*') ? 'active' : '' }}" href="/catalogo">Catálogo</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->is('contacto') ? 'active' : '' }}" href="/contacto">Contacto</a>
-                </li>
-            </ul>
-            <div class="d-flex align-items-center gap-3">
-                {{-- Carrito --}}
-                <a href="/carrito" class="text-white cart-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
-                        <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>
+<header class="site-header">
+    <div class="wrap">
+        <div class="nav-row">
+            <a href="/" class="brand" aria-label="One Tap Laundry, inicio">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3c3.5 4.1 6 7.2 6 10.2A6 6 0 0 1 6 13.2C6 10.2 8.5 7.1 12 3z"/>
+                        <path d="M9.5 14.2c.4 1.3 1.4 2 2.7 2.1"/>
                     </svg>
-                    @php $carrito = session('carrito', []); $totalItems = array_sum(array_column($carrito, 'cantidad')); @endphp
+                </span>
+                One Tap <em>Laundry</em>
+            </a>
+
+            <nav class="nav-links" aria-label="Principal">
+                <a class="nav-link {{ request()->is('/') ? 'active' : '' }}" href="/">Inicio</a>
+                <a class="nav-link {{ request()->is('nosotros') ? 'active' : '' }}" href="/nosotros">Nosotros</a>
+                <a class="nav-link {{ request()->is('catalogo*') ? 'active' : '' }}" href="/catalogo">Catálogo</a>
+                <a class="nav-link {{ request()->is('contacto') ? 'active' : '' }}" href="/contacto">Contacto</a>
+            </nav>
+
+            <div class="nav-right">
+                <a href="/carrito" class="cart-link" aria-label="Ver carrito ({{ $totalItems }} servicios)">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 7h12l1.2 12.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 7z"/>
+                        <path d="M9 7V5.8A3 3 0 0 1 12 3a3 3 0 0 1 3 2.8V7"/>
+                    </svg>
                     @if($totalItems > 0)
                         <span class="cart-badge">{{ $totalItems }}</span>
                     @endif
                 </a>
-                {{-- Auth --}}
+
                 @if(session('usuario'))
-                    <div class="dropdown">
-                        <a class="text-white dropdown-toggle text-decoration-none" href="#" data-bs-toggle="dropdown">
-                            👤 {{ session('usuario')['nombre'] }}
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                            <li><a class="dropdown-item" href="/perfil">Mi Perfil</a></li>
-                            <li><a class="dropdown-item" href="/pedidos">Mis Pedidos</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li>
-                                <form action="/logout" method="POST">
-                                    @csrf
-                                    <button class="dropdown-item text-danger">Cerrar Sesión</button>
-                                </form>
-                            </li>
-                        </ul>
+                    <div class="user-menu" id="userMenu">
+                        <button type="button" class="user-btn" id="userToggle" aria-expanded="false" aria-controls="userDropdown">
+                            {{ session('usuario')['nombre'] }}
+                            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg>
+                        </button>
+                        <div class="user-dropdown" id="userDropdown">
+                            <a href="/perfil">Mi perfil</a>
+                            <a href="/pedidos">Mis pedidos</a>
+                            <form action="/logout" method="POST">
+                                @csrf
+                                <button type="submit">Cerrar sesión</button>
+                            </form>
+                        </div>
                     </div>
                 @else
-                    <a href="/login" class="btn btn-dorado btn-sm">Iniciar Sesión</a>
+                    <a href="/login" class="btn btn-ink btn-sm d-none-mobile">Iniciar sesión</a>
                 @endif
+
+                <button type="button" class="nav-toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobileNav">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
             </div>
         </div>
-    </div>
-</nav>
 
-{{-- CONTENIDO --}}
+        <nav class="mobile-nav" id="mobileNav" aria-label="Menú móvil">
+            <a href="/">Inicio</a>
+            <a href="/nosotros">Nosotros</a>
+            <a href="/catalogo">Catálogo</a>
+            <a href="/contacto">Contacto</a>
+            @if(session('usuario'))
+                <a href="/perfil">Mi perfil</a>
+                <a href="/pedidos">Mis pedidos</a>
+            @else
+                <a href="/login">Iniciar sesión</a>
+                <a href="/registro">Crear cuenta</a>
+            @endif
+        </nav>
+    </div>
+</header>
+
 <main>
     @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show m-3" role="alert">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <div class="flash-wrap">
+            <div class="alert alert-success d-flex justify-content-between align-items-center gap-3" role="alert">
+                <span>{{ session('success') }}</span>
+                <button type="button" class="btn-close" aria-label="Cerrar" onclick="this.parentElement.remove()"></button>
+            </div>
         </div>
     @endif
     @if(session('error'))
-        <div class="alert alert-danger alert-dismissible fade show m-3" role="alert">
-            {{ session('error') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <div class="flash-wrap">
+            <div class="alert alert-danger d-flex justify-content-between align-items-center gap-3" role="alert">
+                <span>{{ session('error') }}</span>
+                <button type="button" class="btn-close" aria-label="Cerrar" onclick="this.parentElement.remove()"></button>
+            </div>
         </div>
     @endif
     @yield('content')
 </main>
 
-{{-- FOOTER --}}
-<footer class="py-4 mt-5">
-    <div class="container">
-        <div class="row">
-            <div class="col-md-4 mb-3">
-                <h5 class="text-white">🧺 One Tap Laundry</h5>
-                <p class="small">Tu ropa, nuestra pasión. Más de 20 años brindando el mejor servicio de limpieza en Guadalajara.</p>
+<footer class="site-footer">
+    <div class="wrap">
+        <div class="footer-grid">
+            <div>
+                <a href="/" class="brand">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 3c3.5 4.1 6 7.2 6 10.2A6 6 0 0 1 6 13.2C6 10.2 8.5 7.1 12 3z"/>
+                            <path d="M9.5 14.2c.4 1.3 1.4 2 2.7 2.1"/>
+                        </svg>
+                    </span>
+                    One Tap <em>Laundry</em>
+                </a>
+                <p>Lavado por kilo, limpieza en seco, planchado y servicio express. Recogemos y entregamos tu ropa en Guadalajara.</p>
             </div>
-            <div class="col-md-4 mb-3">
-                <h6 class="text-white">Navegación</h6>
-                <ul class="list-unstyled small">
+            <div>
+                <div class="footer-title">Navegación</div>
+                <ul class="footer-links">
                     <li><a href="/">Inicio</a></li>
                     <li><a href="/nosotros">Nosotros</a></li>
-                    <li><a href="/catalogo">Catálogo de Servicios</a></li>
+                    <li><a href="/catalogo">Catálogo</a></li>
                     <li><a href="/contacto">Contacto</a></li>
                 </ul>
             </div>
-            <div class="col-md-4 mb-3">
-                <h6 class="text-white">Contacto</h6>
-                <ul class="list-unstyled small">
-                    <li>📍 Av. Vallarta 1234, Guadalajara, Jal.</li>
-                    <li>📞 (33) 1234-5678</li>
-                    <li>✉️ contacto@tintoreriaelegante.mx</li>
-                    <li>🕐 Lun-Sáb: 8:00am - 8:00pm</li>
+            <div>
+                <div class="footer-title">Contacto</div>
+                <ul class="footer-links">
+                    <li><a href="mailto:hola@onetap.example">hola@onetap.example</a></li>
+                    <li>Guadalajara, Jalisco</li>
+                    <li>Lunes a sábado, 8:00 a 20:00</li>
                 </ul>
             </div>
         </div>
-        <hr style="border-color: #444;">
-        <p class="text-center small mb-0">© {{ date('Y') }} One Tap Laundry. Todos los derechos reservados.</p>
+        <div class="footer-bottom">
+            <span>&copy; {{ date('Y') }} One Tap Laundry. Proyecto de demostración.</span>
+            <span>Hecho con Laravel</span>
+        </div>
     </div>
 </footer>
 
+<script>
+    const navToggle = document.getElementById('navToggle');
+    const mobileNav = document.getElementById('mobileNav');
+    if (navToggle && mobileNav) {
+        navToggle.addEventListener('click', () => {
+            const open = mobileNav.classList.toggle('is-open');
+            navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+    }
+
+    const userMenu = document.getElementById('userMenu');
+    const userToggle = document.getElementById('userToggle');
+    if (userMenu && userToggle) {
+        userToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const open = userMenu.classList.toggle('is-open');
+            userToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        document.addEventListener('click', () => {
+            userMenu.classList.remove('is-open');
+            userToggle.setAttribute('aria-expanded', 'false');
+        });
+    }
+</script>
 </body>
 </html>

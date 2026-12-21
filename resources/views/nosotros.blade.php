@@ -1,79 +1,61 @@
 @extends('layouts.app')
-@section('title', 'Nosotros — Tintorería Elegante')
+@section('title', 'Nosotros — One Tap Laundry')
 @section('content')
 
-<section class="hero text-center py-4">
-    <div class="container">
-        <h1 class="fw-bold">Sobre <span style="color:var(--dorado)">Nosotros</span></h1>
-        <p class="lead">Conoce nuestra historia y valores</p>
+<section class="page-head">
+    <div class="wrap">
+        <span class="eyebrow">Nosotros</span>
+        <h1>Una tintorería que se pide en línea</h1>
+        <p>One Tap Laundry junta el catálogo de servicios de una tintorería tradicional con un flujo de pedido sencillo: eliges, confirmas y nosotros pasamos por tu ropa.</p>
     </div>
 </section>
 
-<section class="py-5">
-    <div class="container">
-        <div class="row align-items-center g-5">
-            <div class="col-md-6">
-                <h2 class="section-title mb-3">Nuestra Historia</h2>
-                <p>Tintorería Elegante nació en 2004 en el corazón de Guadalajara con un sueño simple: brindar el mejor servicio de limpieza de ropa en la región. Desde nuestros inicios, nos comprometimos con la calidad, la honestidad y el cuidado de cada prenda que llega a nuestras manos.</p>
-                <p>Hoy, más de 20 años después, contamos con un equipo de 15 profesionales altamente capacitados y la tecnología más avanzada en limpieza textil, sirviendo a miles de familias tapatías cada año.</p>
-                <p>Nuestro compromiso con el medio ambiente nos llevó a adoptar procesos eco-friendly y productos biodegradables desde 2015, siendo pioneros en el sector en Jalisco.</p>
+<section class="section">
+    <div class="wrap two-col">
+        <div class="prose">
+            <h2>Qué hacemos</h2>
+            <p>Trabajamos con lavado por kilo, limpieza en seco, planchado profesional, servicio express y cuidado especializado para edredones, tenis, trajes, vestidos, tapicería y cortinas.</p>
+            <p>Cada servicio tiene su precio publicado en el catálogo y una existencia que se descuenta al confirmar un pedido. Así sabes qué puedes pedir antes de pagar.</p>
+            <p>Usamos detergentes biodegradables y separamos las prendas delicadas del lavado general. Si algo no se puede lavar como de costumbre, te lo decimos antes de cobrarte.</p>
+            <div style="margin-top: 22px;">
+                <a href="/catalogo" class="btn btn-ink">Ver el catálogo</a>
             </div>
-            <div class="col-md-6">
-                <img src="{{ asset('images/nosotros/tintoreria.jpg') }}" class="img-fluid rounded shadow" alt="Nuestra tintorería">
-            </div>
+        </div>
+        <figure class="figure-frame" style="margin: 0;">
+            <img src="{{ asset('images/nosotros/tintoreria.jpg') }}" alt="Ilustración de la fachada de One Tap Laundry" width="1200" height="800">
+        </figure>
+    </div>
+</section>
+
+<section class="values">
+    <div class="wrap values-grid">
+        <div class="value">
+            <h3>Lavado por kilo</h3>
+            <p>Para la ropa de diario: se pesa, se lava con detergente biodegradable y se entrega doblada.</p>
+        </div>
+        <div class="value">
+            <h3>Limpieza especializada</h3>
+            <p>Trajes, vestidos, edredones, tapicería y cortinas con tratamiento según el tipo de tela.</p>
+        </div>
+        <div class="value">
+            <h3>Express</h3>
+            <p>Recolección, limpieza y entrega el mismo día cuando la carga de trabajo lo permite.</p>
+        </div>
+        <div class="value">
+            <h3>Pedidos claros</h3>
+            <p>Puedes cancelar un pedido pendiente desde tu cuenta y el inventario se repone solo.</p>
         </div>
     </div>
 </section>
 
-<section class="py-5 bg-light">
-    <div class="container">
-        <h2 class="section-title mb-4">Misión, Visión y Valores</h2>
-        <div class="row g-4">
-            <div class="col-md-4">
-                <div class="card p-4 h-100 border-0 shadow-sm">
-                    <div class="fs-2 mb-2">🎯</div>
-                    <h5>Misión</h5>
-                    <p class="text-muted">Brindar servicios de limpieza textil de alta calidad que superen las expectativas de nuestros clientes, cuidando cada prenda como si fuera nuestra.</p>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card p-4 h-100 border-0 shadow-sm">
-                    <div class="fs-2 mb-2">🔭</div>
-                    <h5>Visión</h5>
-                    <p class="text-muted">Ser la tintorería líder en el occidente de México, reconocida por su innovación, calidad y compromiso con la sustentabilidad ambiental.</p>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card p-4 h-100 border-0 shadow-sm">
-                    <div class="fs-2 mb-2">💎</div>
-                    <h5>Valores</h5>
-                    <ul class="text-muted list-unstyled">
-                        <li>✅ Honestidad</li>
-                        <li>✅ Calidad</li>
-                        <li>✅ Responsabilidad</li>
-                        <li>✅ Innovación</li>
-                        <li>✅ Sustentabilidad</li>
-                    </ul>
-                </div>
-            </div>
+<section class="band-dark">
+    <div class="wrap band-row">
+        <div>
+            <span class="eyebrow">API incluida</span>
+            <h2>También disponible como API REST</h2>
+            <p>El mismo proyecto expone catálogo, registro, login con token y pedidos por usuario en rutas <code>/api</code>. La documentación está en el README del repositorio.</p>
         </div>
-    </div>
-</section>
-
-<section class="py-5">
-    <div class="container text-center">
-        <h2 class="section-title mb-4">Nuestro Equipo</h2>
-        <div class="row g-4 justify-content-center">
-            @foreach([['nombre'=>'Ana López','cargo'=>'Directora General','seed'=>'ana'],['nombre'=>'Carlos Ruiz','cargo'=>'Jefe de Operaciones','seed'=>'carlos'],['nombre'=>'María Torres','cargo'=>'Atención al Cliente','seed'=>'maria']] as $miembro)
-            <div class="col-md-3">
-                <div class="card p-3">
-                    <img src="{{ asset('images/nosotros/equipo-'.$miembro['seed'].'.jpg') }}" class="rounded-circle mx-auto d-block mb-3" width="100" height="100" style="object-fit:cover" alt="{{ $miembro['nombre'] }}">
-                    <h6>{{ $miembro['nombre'] }}</h6>
-                    <small class="text-muted">{{ $miembro['cargo'] }}</small>
-                </div>
-            </div>
-            @endforeach
-        </div>
+        <a href="/catalogo" class="btn btn-gold btn-lg">Empezar un pedido</a>
     </div>
 </section>
 

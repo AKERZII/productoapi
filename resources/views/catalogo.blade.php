@@ -1,48 +1,46 @@
 @extends('layouts.app')
-@section('title', 'Catálogo — Tintorería Elegante')
+@section('title', 'Catálogo de servicios — One Tap Laundry')
 @section('content')
 
-<section class="hero text-center py-4">
-    <div class="container">
-        <h1 class="fw-bold">Catálogo de <span style="color:var(--dorado)">Servicios</span></h1>
-        <p class="lead">Todos nuestros servicios profesionales de tintorería</p>
+<section class="page-head">
+    <div class="wrap">
+        <span class="eyebrow">Catálogo</span>
+        <h1>Servicios de tintorería y lavandería</h1>
+        <p>Precios en pesos mexicanos. La disponibilidad se actualiza con cada pedido.</p>
     </div>
 </section>
 
-<section class="py-5">
-    <div class="container">
+<section class="section">
+    <div class="wrap">
         @if(isset($error))
             <div class="alert alert-danger">{{ $error }}</div>
         @elseif(isset($productos) && count($productos) > 0)
-            <div class="row g-4">
+            <div class="svc-grid">
                 @foreach($productos as $producto)
-                <div class="col-md-4 col-sm-6">
-                    <div class="card h-100">
-                        <img src="{{ $producto['imagen1'] }}" class="card-img-top" alt="{{ $producto['nombre'] }}">
-                        <div class="card-body d-flex flex-column">
-                            <h5 class="card-title">{{ $producto['nombre'] }}</h5>
-                            <p class="card-text text-muted small flex-grow-1">{{ Str::limit($producto['descripcion'], 100) }}</p>
-                            <div class="mt-auto">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <span class="precio">${{ number_format($producto['precio'], 2) }}</span>
-                                    @if($producto['existencia'] > 0)
-                                        <span class="badge bg-success badge-existencia">Disponible</span>
-                                    @else
-                                        <span class="badge bg-danger badge-existencia">Sin disponibilidad</span>
-                                    @endif
-                                </div>
-                                <a href="/catalogo/{{ $producto['id'] }}" class="btn btn-primary w-100">Ver detalle</a>
+                    <a href="/catalogo/{{ $producto['id'] }}" class="svc-card">
+                        <div class="svc-media">
+                            <img src="{{ $producto['imagen1'] }}" alt="{{ $producto['nombre'] }}" loading="lazy">
+                        </div>
+                        <div class="svc-body">
+                            <h3>{{ $producto['nombre'] }}</h3>
+                            <p>{{ Str::limit($producto['descripcion'], 110) }}</p>
+                            <div class="svc-foot">
+                                <span class="price">${{ number_format($producto['precio'], 0) }} <small>MXN</small></span>
+                                @if($producto['existencia'] > 0)
+                                    <span class="avail"><i></i> Disponible</span>
+                                @else
+                                    <span class="avail is-out"><i></i> Sin disponibilidad</span>
+                                @endif
                             </div>
                         </div>
-                    </div>
-                </div>
+                    </a>
                 @endforeach
             </div>
         @else
-            <div class="text-center py-5">
-                <div class="fs-1">🧺</div>
-                <h4>No hay servicios disponibles</h4>
-                <p class="text-muted">Por favor intente más tarde</p>
+            <div class="empty-state">
+                <h2>No hay servicios disponibles</h2>
+                <p>Por ahora no tenemos servicios publicados. Vuelve a intentarlo más tarde.</p>
+                <a href="/" class="btn btn-ink">Volver al inicio</a>
             </div>
         @endif
     </div>
