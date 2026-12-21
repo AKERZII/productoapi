@@ -1,5 +1,11 @@
 # 🧺 One Tap Laundry — Tienda en línea y API REST
 
+Demo en vivo: **https://productoapi.vercel.app**
+
+| Rol | Email | Contraseña |
+|---|---|---|
+| Cliente demo | `demo@tintoreria.test` | `password` |
+
 Aplicación web completa para una tintorería y lavandería: catálogo de servicios, carrito de compras, registro e inicio de sesión de clientes, pedidos con control de inventario y una **API REST con autenticación por token** integrada en el mismo proyecto Laravel.
 
 > Proyecto desarrollado originalmente como práctica de API de productos y completado como pieza de portafolio: el frontend y el backend viven en el mismo repositorio y funcionan sin servicios externos.

@@ -14,6 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // La app corre detras del proxy de Vercel (u otro balanceador)
+        $middleware->trustProxies(at: '**');
+
         $middleware->alias([
             'api.token' => AuthenticateApiToken::class,
         ]);
