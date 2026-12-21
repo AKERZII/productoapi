@@ -19,7 +19,7 @@
                 <p>Nuestro compromiso con el medio ambiente nos llevó a adoptar procesos eco-friendly y productos biodegradables desde 2015, siendo pioneros en el sector en Jalisco.</p>
             </div>
             <div class="col-md-6">
-                <img src="https://picsum.photos/seed/tintoreria/600/400" class="img-fluid rounded shadow" alt="Nuestra tintorería">
+                <img src="{{ asset('images/nosotros/tintoreria.jpg') }}" class="img-fluid rounded shadow" alt="Nuestra tintorería">
             </div>
         </div>
     </div>
@@ -64,10 +64,10 @@
     <div class="container text-center">
         <h2 class="section-title mb-4">Nuestro Equipo</h2>
         <div class="row g-4 justify-content-center">
-            @foreach([['nombre'=>'Ana López','cargo'=>'Directora General','seed'=>'ana1'],['nombre'=>'Carlos Ruiz','cargo'=>'Jefe de Operaciones','seed'=>'carlos1'],['nombre'=>'María Torres','cargo'=>'Atención al Cliente','seed'=>'maria1']] as $miembro)
+            @foreach([['nombre'=>'Ana López','cargo'=>'Directora General','seed'=>'ana'],['nombre'=>'Carlos Ruiz','cargo'=>'Jefe de Operaciones','seed'=>'carlos'],['nombre'=>'María Torres','cargo'=>'Atención al Cliente','seed'=>'maria']] as $miembro)
             <div class="col-md-3">
                 <div class="card p-3">
-                    <img src="https://picsum.photos/seed/{{ $miembro['seed'] }}/150/150" class="rounded-circle mx-auto d-block mb-3" width="100" height="100" alt="{{ $miembro['nombre'] }}">
+                    <img src="{{ asset('images/nosotros/equipo-'.$miembro['seed'].'.jpg') }}" class="rounded-circle mx-auto d-block mb-3" width="100" height="100" style="object-fit:cover" alt="{{ $miembro['nombre'] }}">
                     <h6>{{ $miembro['nombre'] }}</h6>
                     <small class="text-muted">{{ $miembro['cargo'] }}</small>
                 </div>

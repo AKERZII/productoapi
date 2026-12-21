@@ -1,59 +1,159 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 🧺 One Tap Laundry — Tienda en línea y API REST
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplicación web completa para una tintorería y lavandería: catálogo de servicios, carrito de compras, registro e inicio de sesión de clientes, pedidos con control de inventario y una **API REST con autenticación por token** integrada en el mismo proyecto Laravel.
 
-## About Laravel
+> Proyecto desarrollado originalmente como práctica de API de productos y completado como pieza de portafolio: el frontend y el backend viven en el mismo repositorio y funcionan sin servicios externos.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## ✨ Características
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Catálogo de servicios** con imágenes propias, descripción, precio y disponibilidad en tiempo real.
+- **Carrito de compras** basado en sesión: agregar, actualizar cantidades, eliminar y vaciar. Los precios y nombres siempre se toman del servidor (nunca del formulario) y las cantidades se validan contra el inventario.
+- **Registro e inicio de sesión** de clientes con contraseñas hasheadas (bcrypt) y sesiones regeneradas.
+- **Pedidos**: creación transaccional (descuenta stock, calcula totales y guarda el detalle con precio histórico), listado, detalle y cancelación con reposición de inventario.
+- **Perfil de cliente** con resumen de pedidos y consumo.
+- **API REST** documentada: catálogo público, registro/login con token Bearer (hash SHA-256 en base de datos, expiración de 30 días), pedidos por usuario con control de propiedad y rate limiting en login/registro.
+- **Interfaz responsive** con Bootstrap 5 y estilos propios (Sass), servida con Vite.
+- **27 pruebas automatizadas** (PHPUnit) con SQLite en memoria cubriendo tienda, carrito, autenticación, pedidos y API.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 🧰 Stack
 
-## Learning Laravel
+| Capa | Tecnología |
+|---|---|
+| Backend | PHP 8.2 · Laravel 12 |
+| Base de datos | SQLite (por defecto) / MySQL / PostgreSQL |
+| Frontend | Blade · Bootstrap 5 · Sass · Vite 7 |
+| Autenticación API | Tokens Bearer propios (SHA-256) + middleware `api.token` |
+| Tests | PHPUnit 11 · SQLite `:memory:` |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## 🚀 Instalación
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Requisitos: PHP ≥ 8.2 con `pdo_sqlite`, Composer, Node.js ≥ 20.
 
-## Laravel Sponsors
+```bash
+git clone https://github.com/AKERZII/productoapi.git
+cd productoapi
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+composer install
+cp .env.example .env
+php artisan key:generate
 
-### Premium Partners
+# La base SQLite se crea automáticamente al migrar (o usa MySQL en .env)
+php artisan migrate --seed
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+npm install
+npm run build
 
-## Contributing
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Abre `http://localhost:8000`.
 
-## Code of Conduct
+### Datos demo
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+El seeder crea 10 servicios (lavado por kilo, limpieza en seco, planchado, express, edredones, tenis, trajes, vestidos, tapicería, cortinas) con 3 imágenes cada uno y un cliente de prueba:
 
-## Security Vulnerabilities
+| Rol | Email | Contraseña |
+|---|---|---|
+| Cliente | `demo@tintoreria.test` | `password` |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+También puedes registrar una cuenta nueva desde `/registro`.
 
-## License
+## 🗺️ Rutas web
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/` · `/nosotros` · `/contacto` | Páginas informativas |
+| GET | `/catalogo` · `/catalogo/{id}` | Catálogo y detalle del servicio |
+| GET/POST | `/carrito` · `/carrito/agregar` · `/carrito/actualizar` · `/carrito/eliminar` · `/carrito/vaciar` | Carrito en sesión |
+| GET/POST | `/login` · `/registro` · `/logout` | Autenticación de clientes |
+| GET | `/perfil` | Perfil del cliente |
+| POST | `/pedidos/crear` | Confirmar carrito y crear pedido |
+| GET | `/pedidos` · `/pedidos/{id}` | Mis pedidos y detalle |
+| POST | `/pedidos/{id}/cancelar` | Cancelar pedido pendiente |
+
+## 🔌 API REST (`/api`)
+
+| Método | Ruta | Auth | Descripción |
+|---|---|---|---|
+| GET | `/api/productos` | — | Lista de servicios |
+| GET | `/api/productos/{id}` | — | Detalle de servicio |
+| POST | `/api/auth/registro` | — | Registrar cliente |
+| POST | `/api/auth/login` | — | Devuelve `token` Bearer |
+| POST | `/api/auth/logout` | Bearer | Revoca el token actual |
+| GET | `/api/usuarios/{usuario}/pedidos` | Bearer | Pedidos del usuario |
+| POST | `/api/usuarios/{usuario}/pedidos` | Bearer | Crear pedido (`productos: [{id, cantidad}]`) |
+| GET | `/api/usuarios/{usuario}/pedidos/{pedido}` | Bearer | Detalle del pedido |
+| PUT | `/api/usuarios/{usuario}/pedidos/{pedido}/cancelar` | Bearer | Cancelar pedido pendiente |
+
+Ejemplo con `curl`:
+
+```bash
+# 1. Login (usa el cliente demo o uno registrado)
+TOKEN=$(curl -s -X POST http://localhost:8000/api/auth/login \
+  -H "Accept: application/json" \
+  -d "email=demo@tintoreria.test&password=password" | jq -r .token)
+
+# 2. Crear un pedido (el total y la existencia los calcula el servidor)
+curl -s -X POST http://localhost:8000/api/usuarios/1/pedidos \
+  -H "Authorization: Bearer $TOKEN" -H "Accept: application/json" \
+  -d "productos[0][id]=1&productos[0][cantidad]=2"
+
+# 3. Consultar mis pedidos
+curl -s http://localhost:8000/api/usuarios/1/pedidos \
+  -H "Authorization: Bearer $TOKEN" -H "Accept: application/json"
+```
+
+## 🧪 Pruebas
+
+```bash
+php artisan test
+# o directamente:
+php vendor/phpunit/phpunit/phpunit
+```
+
+Cubren: renderizado de la tienda, catálogo y detalle, carrito (precios de servidor, stock, actualización, eliminación), registro/login/logout, checkout transaccional, cancelación con reposición de stock, aislamiento de pedidos entre usuarios, API completa (tokens, expiración, 401/403/404/422) y rate limiting.
+
+## 🏗️ Arquitectura
+
+```
+app/
+├── Http/
+│   ├── Controllers/
+│   │   ├── Api/                    # ProductoApiController, AuthApiController, PedidoApiController
+│   │   ├── PaginaController.php    # Inicio, catálogo, detalle, contacto
+│   │   ├── CarritoController.php   # Carrito en sesión con validación de stock
+│   │   ├── AuthClienteController.php
+│   │   ├── PedidoClienteController.php
+│   │   └── PerfilController.php
+│   └── Middleware/AuthenticateApiToken.php
+├── Models/                         # User, Producto, Pedido, PedidoDetalle, ApiToken
+└── Services/PedidoService.php      # Lógica transaccional de pedidos e inventario
+database/
+├── factories/                      # UserFactory, ProductoFactory
+├── migrations/                     # users, productos, pedidos, pedido_detalles, api_tokens
+└── seeders/DatabaseSeeder.php      # 10 servicios + cliente demo
+public/images/servicios/            # 30 ilustraciones propias (10 servicios × 3 ángulos)
+public/images/nosotros/             # Imágenes locales de la sección Nosotros
+resources/views/                    # Blade + Bootstrap + Sass
+routes/{web,api}.php
+tests/Feature/                      # 27 pruebas
+```
+
+### Decisiones de diseño
+
+- **Precios y stock en el servidor**: el carrito de sesión solo guarda el `id` y la cantidad relevantes para el pedido; al crear el pedido `PedidoService` bloquea los productos (`lockForUpdate`), recalcula subtotales y descuenta existencia dentro de una transacción.
+- **Tokens API sin dependencias externas**: se genera un token aleatorio de 64 caracteres, se guarda solo su hash SHA-256 en `api_tokens` (con expiración y `last_used_at`) y el middleware `api.token` lo valida en cada petición.
+- **Frontend desacoplado de HTTP**: la web y la API comparten modelos y `PedidoService`, por lo que la tienda funciona con un solo servidor sin peticiones HTTP a sí misma.
+
+## 🔒 Seguridad
+
+- Contraseñas con bcrypt, validación de entradas y protección CSRF en todos los formularios web.
+- El carrito ignora nombre/precio/imagen enviados por el cliente y consulta el producto real.
+- Cancelaciones solo de pedidos propios y en estado `pendiente`; idempotencia controlada (un segundo intento devuelve error).
+- Tokens API almacenados como hash, con expiración y revocación en logout; respuestas 401/403/404 coherentes.
+- Rate limiting (`throttle`) en login y registro.
+- Sin credenciales ni secretos en el repositorio (`.env` ignorado, `.env.example` limpio).
+
+## 📄 Licencia
+
+[MIT](LICENSE) © 2026 AKERZII

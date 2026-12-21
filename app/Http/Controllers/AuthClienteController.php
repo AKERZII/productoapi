@@ -2,13 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Hash;
 
 class AuthClienteController extends Controller
 {
-    private $apiUrl = 'http://localhost:8001/api';
-
     public function loginForm()
     {
         return view('auth.login');
@@ -16,27 +15,24 @@ class AuthClienteController extends Controller
 
     public function login(Request $request)
     {
-        $request->validate([
-            'email'    => 'required|email',
+        $credentials = $request->validate([
+            'email' => 'required|email',
             'password' => 'required',
         ]);
 
-        try {
-            $response = Http::post("{$this->apiUrl}/auth/login", [
-                'email'    => $request->email,
-                'password' => $request->password,
-            ]);
+        $usuario = User::where('email', $credentials['email'])->first();
 
-            if ($response->successful()) {
-                $data = $response->json();
-                session(['usuario' => $data['data'], 'token' => $data['token']]);
-                return redirect('/')->with('success', 'Bienvenido ' . $data['data']['nombre']);
-            }
-
-            return back()->withErrors(['email' => 'Credenciales incorrectas']);
-        } catch (\Exception $e) {
-            return back()->withErrors(['email' => 'Error al conectar con la API']);
+        if (! $usuario || ! Hash::check($credentials['password'], $usuario->password)) {
+            return back()
+                ->withErrors(['email' => 'Credenciales incorrectas'])
+                ->onlyInput('email');
         }
+
+        $request->session()->regenerate();
+
+        session(['usuario' => $usuario->only(['id', 'nombre', 'apellido', 'email', 'telefono'])]);
+
+        return redirect('/')->with('success', 'Bienvenido '.$usuario->nombre);
     }
 
     public function registroForm()
@@ -46,34 +42,25 @@ class AuthClienteController extends Controller
 
     public function registro(Request $request)
     {
-        $request->validate([
-            'nombre'               => 'required',
-            'apellido'             => 'required',
-            'email'                => 'required|email',
-            'password'             => 'required|min:6|confirmed',
+        $validated = $request->validate([
+            'nombre' => 'required|string|max:255',
+            'apellido' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email',
+            'telefono' => 'nullable|string|max:30',
+            'password' => 'required|string|min:6|confirmed',
         ]);
 
-        try {
-            $response = Http::post("{$this->apiUrl}/auth/registro", $request->all());
+        User::create($validated);
 
-            if ($response->successful()) {
-                return redirect('/login')->with('success', 'Cuenta creada. Inicia sesión.');
-            }
-
-            $errors = $response->json('errors') ?? ['email' => $response->json('message')];
-            return back()->withErrors($errors);
-        } catch (\Exception $e) {
-            return back()->withErrors(['email' => 'Error al conectar con la API']);
-        }
+        return redirect('/login')->with('success', 'Cuenta creada. Inicia sesión.');
     }
 
     public function logout(Request $request)
     {
-        try {
-            Http::withToken(session('token'))->post("{$this->apiUrl}/auth/logout");
-        } catch (\Exception $e) {}
+        $request->session()->forget('usuario');
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
-        session()->forget(['usuario', 'token']);
         return redirect('/')->with('success', 'Sesión cerrada correctamente');
     }
 }

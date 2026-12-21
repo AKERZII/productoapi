@@ -2,20 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Facades\Http;
+use App\Models\Producto;
 
 class PaginaController extends Controller
 {
-    private $apiUrl = 'http://localhost:8001/api';
-
     public function inicio()
     {
-        try {
-            $response = Http::get("{$this->apiUrl}/productos");
-            $productos = $response->json('data') ?? [];
-        } catch (\Exception $e) {
-            $productos = [];
-        }
+        $productos = Producto::orderBy('id')->take(3)->get();
+
         return view('inicio', compact('productos'));
     }
 
@@ -26,30 +20,20 @@ class PaginaController extends Controller
 
     public function catalogo()
     {
-        try {
-            $response = Http::get("{$this->apiUrl}/productos");
-            if ($response->successful()) {
-                $productos = $response->json('data');
-                return view('catalogo', compact('productos'));
-            }
-            return view('catalogo', ['error' => 'No se pudo cargar el catálogo.']);
-        } catch (\Exception $e) {
-            return view('catalogo', ['error' => 'Error al conectar con la API.']);
-        }
+        $productos = Producto::orderBy('id')->get();
+
+        return view('catalogo', compact('productos'));
     }
 
     public function detalle($id)
     {
-        try {
-            $response = Http::get("{$this->apiUrl}/productos/{$id}");
-            if ($response->successful()) {
-                $producto = $response->json('data');
-                return view('detalle', compact('producto'));
-            }
+        $producto = Producto::find($id);
+
+        if (! $producto) {
             return view('detalle', ['error' => 'Producto no encontrado.']);
-        } catch (\Exception $e) {
-            return view('detalle', ['error' => 'Error al conectar con la API.']);
         }
+
+        return view('detalle', compact('producto'));
     }
 
     public function contacto()

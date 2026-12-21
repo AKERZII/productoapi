@@ -2,96 +2,98 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Pedido;
+use App\Models\User;
+use App\Services\PedidoService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
+use Illuminate\Validation\ValidationException;
 
 class PedidoClienteController extends Controller
 {
-    private $apiUrl = 'http://localhost:8001/api';
+    public function __construct(private readonly PedidoService $pedidos)
+    {
+    }
 
     public function crear(Request $request)
     {
-        if (!session('usuario')) {
-            return redirect('/login');
+        if (! session('usuario')) {
+            return redirect('/login')->with('error', 'Inicia sesión para realizar tu pedido.');
         }
 
-        $carrito    = session('carrito', []);
-        $usuarioId  = session('usuario')['id'];
-        $token      = session('token');
+        $carrito = session('carrito', []);
 
         if (empty($carrito)) {
             return redirect('/carrito')->with('error', 'El carrito está vacío');
         }
 
-        $productos = array_values(array_map(fn($item) => [
-            'id'       => $item['id'],
-            'cantidad' => $item['cantidad'],
-        ], $carrito));
+        $usuario = User::find(session('usuario')['id']);
+
+        if (! $usuario) {
+            $request->session()->forget('usuario');
+
+            return redirect('/login')->with('error', 'Tu sesión expiró, vuelve a iniciar sesión.');
+        }
+
+        $items = array_map(
+            fn ($item) => ['id' => $item['id'], 'cantidad' => $item['cantidad']],
+            array_values($carrito)
+        );
 
         try {
-            $response = Http::withToken($token)
-                ->post("{$this->apiUrl}/usuarios/{$usuarioId}/pedidos", [
-                    'productos' => $productos,
-                ]);
-
-            if ($response->successful()) {
-                session()->forget('carrito');
-                return redirect('/pedidos')->with('success', 'Pedido creado exitosamente');
-            }
-
-            return redirect('/carrito')->with('error', $response->json('message') ?? 'Error al crear pedido');
-        } catch (\Exception $e) {
-            return redirect('/carrito')->with('error', 'Error al conectar con la API');
+            $this->pedidos->crear($usuario, $items);
+        } catch (ValidationException $e) {
+            return redirect('/carrito')->with('error', collect($e->errors())->flatten()->first());
         }
+
+        session()->forget('carrito');
+
+        return redirect('/pedidos')->with('success', 'Pedido creado exitosamente');
     }
 
     public function index()
     {
-        if (!session('usuario')) return redirect('/login');
-
-        $usuarioId = session('usuario')['id'];
-        $token     = session('token');
-
-        try {
-            $response = Http::withToken($token)
-                ->get("{$this->apiUrl}/usuarios/{$usuarioId}/pedidos");
-            $pedidos = $response->json('data') ?? [];
-        } catch (\Exception $e) {
-            $pedidos = [];
+        if (! session('usuario')) {
+            return redirect('/login');
         }
+
+        $pedidos = Pedido::with('detalles.producto')
+            ->where('user_id', session('usuario')['id'])
+            ->latest()
+            ->get();
 
         return view('pedidos.index', compact('pedidos'));
     }
 
     public function show($id)
     {
-        if (!session('usuario')) return redirect('/login');
-
-        $usuarioId = session('usuario')['id'];
-        $token     = session('token');
-
-        try {
-            $response = Http::withToken($token)
-                ->get("{$this->apiUrl}/usuarios/{$usuarioId}/pedidos/{$id}");
-            $pedido = $response->json('data');
-        } catch (\Exception $e) {
-            $pedido = null;
+        if (! session('usuario')) {
+            return redirect('/login');
         }
+
+        $pedido = Pedido::with('detalles.producto')
+            ->where('user_id', session('usuario')['id'])
+            ->find($id);
 
         return view('pedidos.detalle', compact('pedido'));
     }
 
     public function cancelar($id)
     {
-        if (!session('usuario')) return redirect('/login');
+        if (! session('usuario')) {
+            return redirect('/login');
+        }
 
-        $usuarioId = session('usuario')['id'];
-        $token     = session('token');
+        $pedido = Pedido::where('user_id', session('usuario')['id'])->find($id);
+
+        if (! $pedido) {
+            return redirect('/pedidos')->with('error', 'Pedido no encontrado.');
+        }
 
         try {
-            Http::withToken($token)
-                ->put("{$this->apiUrl}/usuarios/{$usuarioId}/pedidos/{$id}/cancelar");
-        } catch (\Exception $e) {}
+            $this->pedidos->cancelar($pedido);
+        } catch (ValidationException $e) {
+            return redirect('/pedidos')->with('error', collect($e->errors())->flatten()->first());
+        }
 
         return redirect('/pedidos')->with('success', 'Pedido cancelado');
     }

@@ -53,9 +53,9 @@
 <section class="py-5 bg-light">
     <div class="container">
         <h2 class="section-title mb-4">Servicios Destacados</h2>
-        @if(isset($productos) && count($productos) > 0)
+        @if($productos->count() > 0)
         <div class="row g-4">
-            @foreach(array_slice($productos, 0, 3) as $producto)
+            @foreach($productos as $producto)
             <div class="col-md-4">
                 <div class="card h-100">
                     <img src="{{ $producto['imagen1'] }}" class="card-img-top" alt="{{ $producto['nombre'] }}">
